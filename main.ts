@@ -22,6 +22,22 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
+// Skyward Atlas entry metadata: the flight game handed in by this program.
+// Kept in step with game/src/data.js so the handoff log names what is inside.
+const ENTRY = {
+  title: 'Skyward Atlas',
+  genre: 'arcade flight',
+  modes: ['Campaign Atlas', 'Ring Race', 'Landing Challenge', 'Night Courier', 'Storm Run', 'Free Flight'],
+  biomes: ['Emerald Coast', 'Alpine Peaks', 'Ember Canyon', 'Neon Harbor City', 'Storm Isles', 'Aurora Fjord'],
+  aircraft: ['Sparrow S-2', 'Kestrel K-9', 'Albatross A-40', 'Pelican P-6', 'Nightjar N-1'],
+  campaignMissions: 12,
+} as const;
+
+const entrySummary = (): string =>
+  `${ENTRY.title} (${ENTRY.genre}): ${ENTRY.modes.length} modes, ${ENTRY.campaignMissions} campaign missions, ` +
+  `${ENTRY.biomes.length} biomes (${ENTRY.biomes.join(', ')}), ` +
+  `${ENTRY.aircraft.length} aircraft (${ENTRY.aircraft.join(', ')}); modes: ${ENTRY.modes.join(', ')}.`;
+
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
@@ -43,6 +59,7 @@ try {
     join(out, 'dossier.json'),
     buildDossier(out, caps),
   );
+  console.log(`main.ts: dossier.json written for ${entrySummary()}`);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
